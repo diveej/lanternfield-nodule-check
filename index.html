@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="build" content="316fcd281155">
+<title>Nodule Check · Lanternfield Imaging</title>
+<meta name="description" content="Nodule Check: check your lung-scan reading against 4 radiologists. Starter School's Find the Nodule Challenge.">
+<style>
+html,body{height:100%;margin:0;background:#12161c}
+#app{min-height:100vh}
+.nc-root{--ff:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;--bg:#12161c;--panel:#1b2129;--line:#2c3540;--ink:#e8edf2;--dim:#9aa7b4;--acc:#7fd3ff;--ok:#5fd38d;--no:#ff7a6b;--g0:#5fd38d;--g1:#ffc75a;--g2:#ff8a5c;
+  font-family:var(--ff);color:var(--ink);background:var(--bg);min-height:100vh;container-type:inline-size;box-sizing:border-box;padding:0 0 24px}
+.nc-root *{box-sizing:border-box}
+.nc-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:#0e1217}
+.nc-logo{display:flex;align-items:center;gap:12px}
+.nc-logo b{font-size:20px;letter-spacing:.2px;display:block}
+.nc-logo small{color:var(--dim);font-size:13px}
+.nc-mark{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e9f6ff 0 18%,#8fa4b6 19% 34%,#2b3540 35% 100%);box-shadow:0 0 0 2px #3b4652}
+.nc-name{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:8px}
+.nc-name input{width:190px}
+.nc-root input,.nc-root select{font:500 15px/1.2 var(--ff);color:var(--ink);background:#0f1318;border:1px solid #3a4552;border-radius:6px;padding:8px 9px;width:100%}
+.nc-root input:focus,.nc-root select:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+.nc-root input:disabled,.nc-root select:disabled,.nc-root button:disabled{opacity:.45;cursor:not-allowed}
+.nc-tabs{display:flex;gap:8px;padding:14px 24px 0}
+.nc-tab{font-family:var(--ff);background:var(--panel);color:var(--dim);border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;padding:9px 18px;text-align:left;cursor:pointer}
+.nc-tab b{display:block;color:var(--ink);font-size:16px}
+.nc-tab span{font-size:12px}
+.nc-tab.on{background:#232b35;border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.nc-main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;padding:0 24px;align-items:start}
+.nc-work{background:#232b35;border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px}
+.nc-intro{color:var(--dim);font-size:14px;margin-bottom:12px}
+.nc-row{display:grid;grid-template-columns:26px 130px 96px 104px 104px 112px minmax(150px,1fr) 30px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.nc-n{font-weight:700;color:var(--acc);font-size:15px;padding-bottom:9px}
+.nc-cell label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:4px;white-space:nowrap}
+.nc-segs{display:flex}
+.nc-seg{flex:1;font:600 14px/1 var(--ff);padding:10px 0;background:#0f1318;color:var(--dim);border:1px solid #3a4552;cursor:pointer}
+.nc-seg:first-child{border-radius:6px 0 0 6px}.nc-seg:last-child{border-radius:0 6px 6px 0;border-left:none}
+.nc-seg.on{background:var(--acc);color:#06131c;border-color:var(--acc)}
+.nc-size{background:#0f1318;border:1px dashed #3a4552;border-radius:6px;padding:4px 8px;min-height:37px}
+.nc-size b{font-size:15px;display:block}
+.nc-size small{font-size:10.5px;color:var(--dim);white-space:nowrap}
+.nc-size-empty{color:var(--dim);padding-top:9px;font-size:14px}
+.nc-del{background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer;padding-bottom:6px}
+.nc-actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nc-btn{font:700 15px/1 var(--ff);border-radius:7px;padding:11px 16px;cursor:pointer;border:1px solid #3a4552;background:#0f1318;color:var(--ink)}
+.nc-check,.nc-go{background:var(--acc);color:#06131c;border-color:var(--acc)}
+.nc-results{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.nc-results-h{font-weight:700;margin-bottom:8px}
+.nc-res{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #2a323c}
+.nc-res-h{font-weight:600}
+.nc-res-d{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:8px;margin-top:2px}
+.nc-msg{font-size:14px;margin-top:4px}
+.nc-msg-bad{color:#ffb3a8}.nc-msg-todo{color:#ffd88a}
+.nc-ok{color:var(--ok);font-weight:800}.nc-no{color:var(--no);font-weight:800}.nc-x{color:#ffb3a8}
+.nc-dots{display:inline-flex;gap:3px}
+.nc-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid #6b7886;display:inline-block}
+.nc-dots i.on{background:var(--acc);border-color:var(--acc)}
+.nc-miss{margin-top:10px;background:#3a2a22;border:1px solid #6b4a3a;border-radius:7px;padding:10px 12px;font-size:14px}
+.nc-allfound{margin-top:10px;background:#1f3a2b;border:1px solid #2f6b47;border-radius:7px;padding:10px 12px;font-size:14px}
+.nc-few{margin-top:8px;color:var(--dim);font-size:13.5px}
+.nc-rules{background:#232b35;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px}
+.nc-rules-h{font-weight:800;font-size:16px}
+.nc-rules-sub{color:var(--dim);font-size:12px;margin:2px 0 10px}
+.nc-rule{border-radius:7px;padding:9px 11px;margin-bottom:7px;border-left:6px solid}
+.nc-rule-mm{font-weight:800;font-size:15px}
+.nc-rule-step{font-size:13.5px;margin-top:2px}
+.nc-g0{background:#1d3327;border-color:var(--g0)}.nc-g1{background:#3a3220;border-color:var(--g1)}.nc-g2{background:#3d261d;border-color:var(--g2)}
+.nc-rules-how{font-size:13px;margin:8px 0}
+.nc-rules-note{font-size:11.5px;color:var(--dim);line-height:1.35}
+.nc-start{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0f1318;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.nc-timer{display:flex;align-items:baseline;gap:12px;background:#0f1318;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px;color:var(--dim);font-size:13px}
+.nc-timer b{font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.nc-card{margin-top:16px;border-radius:12px;padding:16px 18px;background:linear-gradient(160deg,#20303d,#161d25);border:2px solid #3a4b5a}
+.nc-card.pass{border-color:var(--ok)}.nc-card.notyet{border-color:#c98a3a}
+.nc-card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.nc-card-co{color:var(--dim);font-size:13px}
+.nc-card-name{font-size:24px;font-weight:800}
+.nc-badge{font-weight:900;font-size:18px;letter-spacing:1px;padding:6px 12px;border-radius:6px;background:#0f1318}
+.pass .nc-badge{color:var(--ok)}.notyet .nc-badge{color:#ffb35c}
+.nc-card-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.nc-card-stats div{background:#0f1318;border-radius:8px;padding:8px 10px}
+.nc-card-stats b{display:block;font-size:18px}
+.nc-card-stats span{font-size:11.5px;color:var(--dim)}
+.nc-h2h-h{font-weight:700;margin-bottom:4px}
+.nc-h2h-row{display:grid;grid-template-columns:22px 110px 60px 1fr;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.nc-h2h-row em{color:var(--dim);font-style:normal;font-size:13px}
+.nc-h2h-note{margin-top:6px;font-size:13.5px;color:#cfe8ff}
+.nc-code{display:flex;align-items:center;gap:12px;margin-top:12px;background:#0f1318;border-radius:8px;padding:10px 12px;flex-wrap:wrap}
+.nc-code span{color:var(--dim);font-size:13px}
+.nc-code b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.5px;user-select:all}
+.nc-past{margin-top:10px;color:var(--dim);font-size:12px;word-break:break-all}
+.nc-foot{margin:18px 24px 0;color:var(--dim);font-size:11.5px;line-height:1.45;display:grid;gap:6px}
+.nc-foot a{color:#9fd6ff}
+.nc-reset{justify-self:start;margin-top:4px;background:none;border:1px solid #3a4552;color:var(--dim);border-radius:6px;padding:6px 10px;cursor:pointer;font:500 12px var(--ff)}
+@container (max-width: 1180px){.nc-row{grid-template-columns:24px 120px 88px 96px 96px 108px minmax(130px,1fr) 26px}}
+@container (max-width: 1060px){.nc-main{grid-template-columns:1fr}.nc-rules{margin-top:0}
+  .nc-row{grid-template-columns:24px repeat(3,minmax(0,1fr)) 26px}.nc-side{grid-column:2/4}.nc-slice{grid-column:4/5}.nc-w{grid-column:span 1}.nc-sz{grid-column:span 1}.nc-step{grid-column:2/5}}
+@container (max-width: 560px){.nc-head{flex-direction:column;align-items:flex-start}.nc-tabs{padding:10px 10px 0}.nc-main{padding:0 10px}.nc-tab{padding:8px 10px}
+  .nc-row{grid-template-columns:22px 1fr 1fr 22px}.nc-side,.nc-step{grid-column:2/4}.nc-slice,.nc-w,.nc-sz{grid-column:span 1}
+  .nc-card-stats{grid-template-columns:1fr 1fr}.nc-h2h-row{grid-template-columns:20px 1fr 54px}.nc-h2h-row em{grid-column:2/4}}
+.nc-card-head{font-size:17px;font-weight:700;margin:8px 0 2px;color:#d7f3ff}
+.nc-h2h-row.few{background:#2a2440;border-radius:6px;padding:4px 6px;margin:2px -6px;box-shadow:inset 3px 0 0 #b69cff}
+.nc-h2h-row.few em{color:#d6c8ff}
+/* V2 (Dec 20, 2026) */
+.nc-cell.nc-bad input,.nc-cell.nc-bad select,.nc-cell.nc-bad .nc-seg{border-color:#ff7a6b;box-shadow:0 0 0 1px #ff7a6b}
+.nc-row-shot{background:#1f3a2b;border-radius:8px;box-shadow:inset 4px 0 0 var(--ok)}
+.nc-probs{background:#3a2a22;border:1px solid #6b4a3a;border-radius:7px;padding:10px 12px;font-size:14px}
+.nc-probs-h{font-weight:700;margin-bottom:4px;color:#ffd0a8}
+.nc-prob{margin-top:3px}
+.nc-results-probs{border-top:none;padding-top:0}
+.nc-fixrow{margin-top:10px;background:#3a3220;border:1px solid #6b5a2f;border-radius:7px;padding:10px 12px;font-size:14px}
+.nc-res.few{opacity:.92}
+.nc-few-m{color:#b69cff;font-weight:900;font-size:18px;line-height:1}
+.nc-msg-coach{color:#d6c8ff}
+.nc-h2h-row.shot{background:#1f3a2b;border-radius:6px;padding:4px 6px;margin:2px -6px;box-shadow:inset 3px 0 0 var(--ok)}
+.nc-shot-tag{color:var(--ok);font-weight:700}
+.nc-end{margin-top:12px;border-radius:8px;padding:10px 12px;font-size:14.5px;line-height:1.4}
+.nc-end-pass{background:#1f3a2b;border:1px solid #2f6b47}
+.nc-end-out{background:#3a3220;border:1px solid #6b5a2f}
+.nc-rules-one{font-size:12.5px;margin:0 0 8px;color:#d7e6f2;background:#1b2129;border-radius:6px;padding:7px 9px}
+.nc-banner{margin:12px 24px 0;background:#1f3a2b;border:1px solid #2f6b47;border-radius:8px;padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nc-banner-bad{background:#4a2420;border-color:#a04a3e}
+.nc-reload{padding:7px 12px;font-size:13px}
+.nc-foot-btns{display:flex;gap:10px;flex-wrap:wrap}
+.nc-copyall{color:var(--ink)}
+.nc-copybox{width:100%;min-height:120px;background:#0f1318;color:var(--ink);border:1px solid #3a4552;border-radius:6px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px}
+@container (max-width: 560px){.nc-banner{margin:10px 10px 0}}
+/* V2: narrow layouts place every cell explicitly (V1 let the slice and width boxes fall into the 22 px columns at phone width) */
+@container (max-width: 1060px){
+  .nc-n{grid-row:1;grid-column:1}.nc-side{grid-row:1;grid-column:2/4}.nc-slice{grid-row:1;grid-column:4/5}.nc-del{grid-row:1;grid-column:5}
+  .nc-w1{grid-row:2;grid-column:2/3}.nc-w2{grid-row:2;grid-column:3/4}.nc-sz{grid-row:2;grid-column:4/5}.nc-step{grid-row:3;grid-column:2/5}}
+@container (max-width: 560px){
+  .nc-n{grid-row:1;grid-column:1}.nc-side{grid-row:1;grid-column:2/4}.nc-del{grid-row:1;grid-column:4}
+  .nc-slice{grid-row:2;grid-column:2/3}.nc-sz{grid-row:2;grid-column:3/4}
+  .nc-w1{grid-row:3;grid-column:2/3}.nc-w2{grid-row:3;grid-column:3/4}.nc-step{grid-row:4;grid-column:2/4}
+  .nc-cell label{white-space:normal}.nc-actions{flex-wrap:wrap}.nc-start{flex-direction:column;align-items:stretch}}
+.nc-row-shot{box-shadow:inset 3px 0 0 var(--ok);padding-left:8px;margin-left:-8px}
+.nc-row-shot .nc-n{color:var(--ok)}
+.nc-passrules{margin-top:10px;font-size:12.5px;color:var(--dim);line-height:1.4}
+/* V2b (Dec 20, 2026): the lung picture to mark a dot on, under a row */
+.nc-pos{grid-column:1/-1;display:flex;gap:14px;align-items:flex-start;margin:8px 0 4px 34px;padding:10px;background:#1b2129;border:1px solid #6b5a2f;border-radius:8px}
+.nc-pos-svg{width:420px;max-width:100%;height:auto;aspect-ratio:1;flex:none;cursor:crosshair;border:1px solid #3a4552;border-radius:8px;background:#05080b}
+.nc-pos-mk{pointer-events:none}
+.nc-pos-ring{fill:none;stroke:#ffd36b;stroke-width:2.5}
+.nc-pos-mk line{stroke:#ffd36b;stroke-width:2.5;stroke-linecap:round}
+.nc-pos-svg[data-dis]{cursor:default}
+.nc-pos-bg{fill:#05080b}
+.nc-pos-lungs polygon{fill:#2a3542;stroke:#9cc3dd;stroke-width:3}
+.nc-pos-dot{fill:#ffd36b;stroke:#06131c;stroke-width:3}
+.nc-pos-lab{fill:#c9d3dc;font:600 14px var(--ff);paint-order:stroke;stroke:#05080b;stroke-width:3px;pointer-events:none}
+.nc-pos-txt{font-size:13.5px;line-height:1.4;max-width:300px}
+.nc-pos-ok{color:var(--ok);font-weight:700}
+.nc-results-final{border-top:1px solid var(--line)}
+@container (max-width: 560px){.nc-pos{flex-direction:column;margin-left:0}.nc-pos-svg{width:100%;height:auto;aspect-ratio:1}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Nodule Check model: the size rule, matching a find to the doctors' marks, the checks before a try, grading a reading, hints, and the turn-in code.
+// Shared by the page (app.js) and the staff code checker (tools/check_code.cjs, built into one file by app/build.py). Pure functions, no DOM.
+// V2 (Dec 20, 2026, after Astra's V1 review): a full check needs every box on every row; widths keep 2 decimals end to end (page = code = checker);
+// no slice of slack outside a spot's slices; spots only 1 or 2 doctors marked are out of the grade (coaching only); the biggest spot's row is the screenshot row.
+// V2b (after Astra's V2 review): a doctor's mark is never credited by elimination. A slice two marked spots share asks for the biggest slice (free);
+// where a marked spot and a round-looking vessel share a side and slice, the student marks the dot on an outline of that slice and the nearest one decides;
+// two rows on the same side and slice are caught before a try.
+// Step 7 (Dec 21, 2026, Astra's V2 review, Must fix 1): on a scan with locate (Scan C), EVERY find needs a click on the real slice picture, and a find
+// matches a marked spot only if the click lands on that spot's outline on that slice (the union of the readers' outlines, plus NM.NEAR_MM) and no
+// round-looking vessel is nearer. Before this, a measurement of the wrong dot on a marked spot's side and slice passed (Astra: the upper branch on 72).
+// 'none' and 'where' get the same words, so a message never tells which slices hold a spot. Codes are version 4; older codes and tries are "legacy":
+// opts.legacy grades them by the V2b rules, and the checker and the page send them to a person (code) or back to the student (page) to re-check.
+(function (root) {
+  const NM = {};
+  NM.VERSION = 2;
+
+  // ---- The rule card (simplified from Lung-RADS v2026, solid nodules, first screening scan; U.S.) ----
+  NM.GROUPS = [
+    { id: 0, label: 'Under 6 mm', step: 'Normal yearly scan', short: 'Normal yearly scan' },
+    { id: 1, label: '6 to under 8 mm', step: 'New scan in 6 months', short: 'New scan in 6 months' },
+    { id: 2, label: '8 to under 15 mm', step: 'New scan in 3 months, or a doctor checks it now', short: '3 months, or a doctor now' },
+  ];
+  NM.OUT = 15;                                                   // 15 mm or more is outside the rule card
+  NM.groupOf = (mm) => (mm < 6 ? 0 : mm < 8 ? 1 : mm < NM.OUT ? 2 : 3);
+  NM.MAXW = 60;                                                  // a width over 60 mm is a typing slip
+  NM.RATIO = 2;                                                  // widths more than 2x apart: measure again
+
+  // Lung-RADS v2026 Note 2: round each width to the nearest whole mm, average, round to the nearest whole mm.
+  const r = (x) => Math.floor(x + 0.5);
+  NM.size = (w1, w2) => {
+    if (!(w1 > 0) || !(w2 > 0)) return null;
+    const a = r(w1), b = r(w2);
+    return { a, b, avg: (a + b) / 2, mm: r((a + b) / 2) };
+  };
+  // Every width the page grades, saves and puts in a code is rounded to 2 decimals first, so the page, the code and the staff check use the same number.
+  NM.w2d = (x) => Math.round(x * 100) / 100;
+
+  // ---- Reading the key (lightly scrambled so the answers don't sit in plain text in the page) ----
+  NM.unkey = (s) => {
+    const k = 'lanternfield';
+    const bin = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary');
+    let out = '';
+    for (let i = 0; i < bin.length; i++) out += String.fromCharCode(bin.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+    return JSON.parse(decodeURIComponent(escape(out)));
+  };
+
+  // The screenshot spot: the biggest spot 3 or more doctors marked (by its accepted range).
+  NM.shotSpot = (scan) => scan.spots.filter((s) => s.graded).sort((a, b) => b.hi - a.hi || b.lo - a.lo)[0] || null;
+
+  // ---- Matching a find to a marked spot: same side of the screen, slice inside the spot's own slices (no slack, no elimination) ----
+  NM.cands = (scan, f) => scan.spots.filter((s) => s.side === f.side && f.slice >= s.vmin && f.slice <= s.vmax);
+  NM.decoysAt = (scan, f) => (scan.decoys || []).filter((d) => d.side === f.side && f.slice >= d.vmin && f.slice <= d.vmax);
+  // A marked spot and a round-looking vessel share this side and slice: the student must mark where the dot is.
+  NM.needsPos = (scan, f, opts) => (NM.locates(scan, opts) ? true : NM.cands(scan, f).length === 1 && NM.decoysAt(scan, f).length > 0);
+  NM.FAR_MM = 30;                                                // V2b (legacy): a mark further than this from the nearest candidate matches nothing
+  NM.NEAR_MM = 5;                                                // locate: a click may land this far outside the doctors' outline on that slice
+  NM.locates = (scan, opts) => !!(scan && scan.locate) && !(opts && opts.legacy);
+  // The doctors' outline of spot s on slice v: [cx, cy, r] in image pixels (center and radius of the union of the readers' outlines), or null.
+  NM.outlineAt = (s, v) => (s.at && s.at[String(v)]) || null;
+  // How far (mm) the click is outside spot s's outline on that slice; <= 0 means on it. Infinity if the spot isn't on that slice.
+  NM.offBy = (scan, s, f) => { const a = NM.outlineAt(s, f.slice); if (!a || !NM.okPos(f.pos)) return Infinity; return (Math.hypot(a[0] - f.pos.x, a[1] - f.pos.y) - a[2]) * (scan.px || 0.8); };
+  const okPos = (p) => p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.x < 512 && p.y >= 0 && p.y < 512;
+  NM.okPos = okPos;
+  // -> {spot, why}: why = 'none' (no marked spot here), 'amb' (two marked spots share this slice), 'pos' (needs a mark), 'where' (the mark is nearer a vessel, or far from everything)
+  NM.matchOne = (scan, f, opts) => {
+    const c = NM.cands(scan, f);
+    if (NM.locates(scan, opts)) {
+      if (!c.length) return { spot: null, why: 'none' };
+      if (c.length > 1) return { spot: null, why: 'amb' };
+      if (!okPos(f.pos)) return { spot: null, why: 'pos' };
+      const off = NM.offBy(scan, c[0], f);
+      if (!(off <= NM.NEAR_MM)) return { spot: null, why: 'where' };
+      const a = NM.outlineAt(c[0], f.slice), mmTo = (o) => Math.hypot(o.cx - f.pos.x, o.cy - f.pos.y) * (scan.px || 0.8);
+      const toSpot = Math.hypot(a[0] - f.pos.x, a[1] - f.pos.y) * (scan.px || 0.8);
+      if (NM.decoysAt(scan, f).some((d) => mmTo(d) < toSpot)) return { spot: null, why: 'where' };
+      return { spot: c[0], why: '' };
+    }
+    if (!c.length) return { spot: null, why: 'none' };
+    if (c.length > 1) return { spot: null, why: 'amb' };
+    const d = NM.decoysAt(scan, f);
+    if (!d.length) return { spot: c[0], why: '' };
+    if (!okPos(f.pos)) return { spot: null, why: 'pos' };
+    const dist = (o) => Math.hypot(o.cx - f.pos.x, o.cy - f.pos.y) * (scan.px || 0.8);
+    const all = [c[0], ...d].map((o) => ({ o, mm: dist(o) })).sort((p, q) => p.mm - q.mm);
+    if (all[0].o === c[0] && all[0].mm <= NM.FAR_MM) return { spot: c[0], why: '' };
+    return { spot: null, why: 'where' };
+  };
+
+  const third = (scan, v) => (v <= scan.n / 3 ? 'top' : v <= (2 * scan.n) / 3 ? 'middle' : 'bottom');
+  NM.third = third;
+  const isNum = (x) => typeof x === 'number' && isFinite(x);
+
+  // ---- The checks before a try: every box filled and readable. Nothing here uses a try. ----
+  // finds: [{side:'left'|'right'|null, slice:int|null|NaN, w1:number|null|NaN, w2, step:0|1|2|null}] (null = empty box, NaN = a box we can't read)
+  // mode 'place' = Mission 2 (side and slice only), 'full' = every box. Returns [{i, k, s}] (i = row index, -1 = the whole list).
+  NM.problems = (scan, finds, mode, opts) => {
+    const P = [];
+    if (!finds.length) return [{ i: -1, k: 'empty', s: 'Type at least one find first.' }];
+    finds.forEach((f, i) => {
+      const n = `Find ${i + 1}: `;
+      if (!(f.side === 'left' || f.side === 'right')) P.push({ i, k: 'side', s: n + 'pick Left or Right (the side of the screen).' });
+      if (f.slice == null) P.push({ i, k: 'slice', s: n + 'type the slice number.' });
+      else if (!Number.isInteger(f.slice) || f.slice < 1 || f.slice > scan.n) P.push({ i, k: 'slice', s: n + `type a whole slice number from 1 to ${scan.n}.` });
+      if (mode !== 'place') {
+        const wv = (w) => isNum(w) && w > 0 && w <= NM.MAXW;
+        if (f.w1 == null || f.w2 == null) P.push({ i, k: 'w', s: n + 'type both widths, Width 1 and Width 2.' });
+        else if (!wv(f.w1) || !wv(f.w2)) P.push({ i, k: 'w', s: n + 'type each width as a number of millimeters, like 8.6.' });
+        else if (Math.max(f.w1, f.w2) > NM.RATIO * Math.min(f.w1, f.w2)) P.push({ i, k: 'ratio', s: n + `your two widths (${f.w1} and ${f.w2}) are very different, and a round spot's widths are close. Drag the short line's ends out to the spot's edges and measure again.` });
+        if (f.step == null) P.push({ i, k: 'step', s: n + 'pick the next step from the rule card.' });
+      }
+    });
+    if (P.length) return P;
+    finds.forEach((f, i) => {
+      const j = finds.findIndex((g, k) => k < i && g.side === f.side && g.slice === f.slice);
+      if (j >= 0) P.push({ i, k: 'dup', s: `Find ${i + 1} has the same side and slice as find ${j + 1}. One dot gets one row: remove one of them.` });
+    });
+    if (P.length) return P;
+    finds.forEach((f, i) => {
+      const c = NM.cands(scan, f);
+      if (c.length > 1) P.push({ i, k: 'amb', s: `Find ${i + 1}: we can't tell which dot you mean on slice ${f.slice}. Go to the slice where your dot looks biggest, and type that slice.` });
+      else if (NM.locates(scan, opts)) {
+        if (!okPos(f.pos)) P.push({ i, k: 'pos', s: `Find ${i + 1}: click the center of your dot on the slice picture under that row.` });
+        else if ((f.pos.x < 256) !== (f.side === 'left')) P.push({ i, k: 'pos', s: `Find ${i + 1}: your click is on the other side of the picture from the side you picked. Click the center of your dot again.` });
+      } else if (NM.needsPos(scan, f, opts)) {
+        if (!okPos(f.pos)) P.push({ i, k: 'pos', s: `Find ${i + 1}: mark where your dot is on the lung picture under that row.` });
+        else if ((f.pos.x < 256) !== (f.side === 'left')) P.push({ i, k: 'pos', s: `Find ${i + 1}: your mark is on the other side of the picture from the side you picked. Mark the dot again.` });
+      }
+    });
+    return P;
+  };
+
+  const NOMATCH = 'No doctor marked a spot here. Check the side of the screen and the slice number. Then follow the dot itself a few slices up and down: does it turn into a line and keep going, or get bigger and smaller in the same place? A line touching the dot doesn\'t decide it.';
+  const NOWHERE = 'No doctor marked a spot where you marked it. Check your mark on the lung picture, then follow the dot itself a few slices up and down: does it turn into a line and keep going, or get bigger and smaller in the same place?';
+  // Located scans: one message for "no spot on this side and slice" and "a spot, but not where you clicked", so the message never tells which slices hold a spot.
+  const NOSPOT = 'No doctor marked a spot where you clicked. Check the side of the screen, the slice number and your click on the slice picture. Then follow the dot itself a few slices up and down: does it turn into a line and keep going, or get bigger and smaller in the same place? A line touching the dot doesn\'t decide it.';
+  const stepMsg = (mm) => (mm >= NM.OUT ? `Your size is ${mm} mm. 15 mm or more is outside this rule card.` : `Your size is ${mm} mm. On the rule card, ${NM.GROUPS[NM.groupOf(mm)].label} means: ${NM.GROUPS[NM.groupOf(mm)].step}.`);
+
+  // Grade one scan (after NM.problems found nothing). Each row: {find, spot, neutral, ok, msgs, size}.
+  // neutral = a spot only 1 or 2 doctors marked: it never changes the result; its messages are coaching.
+  NM.grade = (scan, finds, mode, opts) => {
+    const loc = NM.locates(scan, opts);
+    const rows = [], used = new Map(), shot = NM.shotSpot(scan);
+    finds.forEach((f, idx) => {
+      const row = { find: f, spot: null, neutral: false, ok: false, msgs: [], size: mode === 'place' ? null : NM.size(f.w1, f.w2) };
+      const m = NM.matchOne(scan, f, opts), s = m.spot;
+      if (!s) {
+        const why = loc
+          ? { none: NOSPOT, where: NOSPOT, amb: 'We can\'t tell which dot you mean on this slice. Type the slice where your dot looks biggest.', pos: 'Click the center of your dot on the slice picture under this row.' }[m.why]
+          : { none: NOMATCH, where: NOWHERE, amb: 'We can\'t tell which dot you mean on this slice. Type the slice where your dot looks biggest.', pos: 'Mark where your dot is on the lung picture under this row.' }[m.why];
+        row.msgs.push({ t: 'bad', code: m.why === 'none' ? 'vessel' : m.why, s: why }); row.why = m.why; rows.push(row); return;
+      }
+      row.spot = s;
+      if (used.has(s.id)) { row.msgs.push({ t: 'bad', code: 'twice', s: `You typed this spot twice (find ${used.get(s.id) + 1} is the same spot). Keep one row for it.` }); rows.push(row); return; }
+      used.set(s.id, idx);
+      row.msgs.push({ t: 'info', s: `${s.k} of 4 doctors marked this spot.` });
+      if (!s.graded) {
+        row.neutral = true; row.ok = true;
+        row.msgs.push({ t: 'coach', code: 'few', s: `Only ${s.k} of the 4 doctors marked this spot, so it doesn't count either way.` });
+        if (mode !== 'place' && row.size) {
+          const g = NM.groupOf(row.size.mm);
+          if (g === 3) row.msgs.push({ t: 'coach', code: 'out', s: stepMsg(row.size.mm) });
+          else if (f.step !== g) row.msgs.push({ t: 'coach', code: 'step', s: 'Practice note: ' + stepMsg(row.size.mm) });
+        }
+        rows.push(row); return;
+      }
+      if (mode === 'place') { row.ok = true; rows.push(row); return; }
+      if (!row.size) { row.msgs.push({ t: 'bad', code: 'incomplete', s: 'Type both widths and pick the next step.' }); rows.push(row); return; }
+      // Order of the hints: wrong slice, near a group line, too small, too big, then the next step.
+      const mm = row.size.mm, g = NM.groupOf(mm);
+      const inBig = f.slice >= s.bigLo && f.slice <= s.bigHi;
+      const off = inBig ? 0 : Math.min(Math.abs(f.slice - s.bigLo), Math.abs(f.slice - s.bigHi));
+      let sizeOk = mm >= s.lo && mm <= s.hi, groupOk = true;
+      if (mm < s.lo && off > 1) {
+        sizeOk = false; row.msgs.push({ t: 'bad', code: 'slice', s: 'Measure on the slice where the spot looks biggest. Scroll one slice at a time and watch it grow and shrink.' });
+      } else if (s.group != null && g < s.group) {
+        sizeOk = false; groupOk = false;
+        row.msgs.push({ t: 'bad', code: 'near', s: 'This spot sits near a group line, and your size puts it in the wrong group. Measure again on the slice where it looks biggest, edge to edge.' });
+      } else if (mm < s.lo) {
+        row.msgs.push({ t: 'bad', code: 'small', s: 'Your size is smaller than the doctors measured. Zoom in and put the ruler edge to edge across the widest part.' });
+      } else if (mm > s.hi) {
+        row.msgs.push({ t: 'bad', code: 'big', s: (mm >= NM.OUT ? '15 mm or more is outside this rule card. ' : '') + 'Your size is bigger than the doctors measured. Keep the ruler on the round spot only, not the vessels touching it.' });
+      }
+      if (groupOk && sizeOk && f.step !== g) { groupOk = false; row.msgs.push({ t: 'bad', code: 'step', s: stepMsg(mm) }); }
+      row.sizeOk = sizeOk; row.groupOk = groupOk; row.ok = sizeOk && groupOk;
+      rows.push(row);
+    });
+    // The biggest spot has to come out bigger than every other spot you sized (it's the one you screenshot).
+    const shotRow = shot ? rows.findIndex((x) => x.spot && x.spot.id === shot.id && !x.msgs.some((m) => m.code === 'twice')) : -1;
+    if (mode !== 'place' && shotRow >= 0 && rows[shotRow].ok) {
+      const big = rows[shotRow].size.mm;
+      const clash = rows.filter((x, i) => i !== shotRow && x.ok && !x.neutral && x.spot && x.spot.graded && x.size && x.size.mm >= big);
+      if (clash.length) {
+        rows[shotRow].ok = false;
+        rows[shotRow].msgs.push({ t: 'bad', code: 'order', s: `Another of your spots came out the same size as this one or bigger (${clash.map((x) => x.size.mm + ' mm').join(', ')} against ${big} mm). This one is the biggest spot on the scan. Measure both again on the slices where they look biggest.` });
+      }
+    }
+    const missed = scan.spots.filter((s) => !used.has(s.id));
+    const must = scan.spots.filter((s) => s.graded);
+    const missedMust = missed.filter((s) => s.graded);
+    const pass = missedMust.length === 0 && rows.length > 0 && rows.every((x) => x.ok);
+    const hint = missedMust.length ? (() => { const t = third(scan, missedMust[0].vbig), k = { top: 0, middle: 1, bottom: 2 }[t], a = Math.floor((k * scan.n) / 3) + 1, b = Math.floor(((k + 1) * scan.n) / 3); return { side: missedMust[0].side, third: t, from: a, to: b }; })() : null;
+    return { rows, missed, missedMust, must, pass, hint, shotRow: pass && mode !== 'place' ? shotRow : -1, found: rows.filter((x) => x.spot).length, graded: rows.filter((x) => !x.neutral) };
+  };
+
+  // ---- The turn-in code (Scan C only): every find, the try number, the time, and a check ----
+  // Version 2: widths in hundredths of a mm (13 bits each), so a code holds exactly the numbers the page graded. Version 1 codes (tenths) still decode.
+  // Version 3 (V2b): one more bit per find says whether a mark on the picture follows (x and y, 9 bits each, image pixels).
+  // Version 4 (step 7, Dec 21, 2026): the same layout; it says the page asked for a click on every Scan C find. Version 1-3 codes are legacy.
+  const A32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const crc = (bits) => { let h = 0x1234; for (let i = 0; i < bits.length; i++) h = ((h << 1) ^ (bits.charCodeAt(i) === 49 ? 0x1021 : 0)) & 0xffff; return h & 0xfff; };
+  const put = (v, n) => Math.max(0, Math.min(v, 2 ** n - 1)).toString(2).padStart(n, '0');
+  NM.encode = (o) => {
+    let b = put(4, 3) + put(o.tryNo, 2) + put(o.pass ? 1 : 0, 1) + put(Math.round(o.secs || 0), 14) + put(Math.min(o.finds.length, 7), 3);
+    for (const f of o.finds.slice(0, 7)) {
+      b += put(f.side === 'right' ? 1 : 0, 1) + put(f.slice | 0, 9) + put(Math.round((f.w1 || 0) * 100), 13) + put(Math.round((f.w2 || 0) * 100), 13) + put(f.step == null ? 3 : f.step, 2);
+      b += okPos(f.pos) ? put(1, 1) + put(f.pos.x, 9) + put(f.pos.y, 9) : put(0, 1);
+    }
+    b += put(crc(b), 12);
+    while (b.length % 5) b += '0';
+    let s = '';
+    for (let i = 0; i < b.length; i += 5) s += A32[parseInt(b.slice(i, i + 5), 2)];
+    return 'NC-' + s.match(/.{1,5}/g).join('-');
+  };
+  NM.decode = (code) => {
+    const s = String(code || '').toUpperCase().replace(/^\s*NC-?/, '').replace(/[^A-Z0-9]/g, '');
+    let b = '';
+    for (const ch of s) { const i = A32.indexOf(ch); if (i < 0) return null; b += i.toString(2).padStart(5, '0'); }
+    let p = 0; const get = (n) => { const v = parseInt(b.slice(p, p + n), 2); p += n; return v; };
+    if (b.length < 23) return null;
+    const ver = get(3); if (ver < 1 || ver > 4) return null;
+    const WB = ver === 1 ? 9 : 13, WD = ver === 1 ? 10 : 100, per = 1 + 9 + 2 * WB + 2;
+    const o = { ver, legacy: ver < 4, tryNo: get(2), pass: !!get(1), secs: get(14), finds: [] };
+    const n = get(3);
+    if (b.length < 23 + n * per + 12) return null;
+    for (let i = 0; i < n; i++) {
+      if (b.length < p + per) return null;
+      const side = get(1) ? 'right' : 'left', slice = get(9), w1 = get(WB) / WD, w2 = get(WB) / WD, st = get(2), f = { side, slice, w1, w2, step: st === 3 ? null : st };
+      if (ver >= 3) { if (b.length < p + 1) return null; if (get(1)) { if (b.length < p + 18) return null; f.pos = { x: get(9), y: get(9) }; } }
+      o.finds.push(f);
+    }
+    if (b.length < p + 12) return null;
+    const body = b.slice(0, p), c = get(12);
+    if (crc(body) !== c) return null;
+    if (b.slice(p).replace(/0/g, '').length) return null;        // anything after the check must be padding
+    return o;
+  };
+
+  root.NM = NM;
+  if (typeof module !== 'undefined') module.exports = NM;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+globalThis.NCKEY="F0MdFwQcHURTHk4lTlsVVgtQVFdaUkBGHBlMTgsHAgpFRwALDwAaEUdICAcFFglIThIeGxEBTFwyHk4NCENUViRDTEpLFgUACUNUVhcbCQ4dR0BGGgwHGkdIW19FRxoJDRlMTlNAQkQfBwUDTltYRUlQDA8OKQNGVldfWEcQBwEhDE5eWlBCVg5QVFJFRwsWDQULEEdIGhQcAEBGAA5MTl1eTA4AR1ZVXE1MExcdGxZLX15ITgIWVl9BWV5FRw8dTltfQ1EPM0pLAQkHAxgdVl8pMxtFRy5GVhpMGkdIX19RSU4UFENUGhAeAkpLCQMHDRULVl8UDwoaAEBGHxEBABZQVD0SRwUATltMNlRQQkQaDAgBTltMBgwVBhJLSU4SAQgAVl9DXFBFRxoJDRlMTlRAVkpLEw4NC0NURVdFQkQLDAsoA0NURVdFQkQLDAssBUNURVdFQkQCR1ZXQEMJBgQWCwJLXxgWGQRCVgkdTFxdSU4MBUNUTElQCRQGEBxGVg8bGAleTAURR1ZQWlNCVgYLTFxbUVkZQBpMHQFQVEQrV05IThIHEABQVEQbDAsMGENCVhMfBwhLX11RXU1MAggTFkRTVFlSQEMYFgwVTFxYUF9ITgMHEykdTFxYUF9ITgMHEy0bTFxYUF9ITgpMTlFeTAEbBAgBCENUABcHC0pLCQNGVllCVg0bTFxYVEBGCxMBARVQVFRFRw8cTltaQVZeTAUQR1ZWW1ITKUlQCgMKChUXTls1KRheTCVLXxdGAkNURVFAQkQZHU5eXE9WRlVBX1RFRwALDwAaEUdIGhQcAEBGHxEBABZQVD0SRwUATltMN1RQQkQaDAgBTltMGAAUGkRFRxoJBQ9MTlNDQkQfCA0cTltYQElQGAQAAk5eWlJCVgcbCSoGR1ZSX01MFgwVJg9LX1pXQEMFVl9GQkQOFw0ACQVMThEAGwNFRwALTltfRElQBg9LX11QQEMJBgoHHkRTV0BGDxlMTlRFXkpLBhVGVlNfRklQDxJLXxdGWlBMTj5DWVRFV11VQFdAQzheTFBbR1Y/XVZeWFdDXEpQS1g5QENYR0dINVdeVUBWXVNCRVVcXTtFR1pQTls1RVJCQlRYV0BTQlkzCRheFUQAAU5eTiJcVklQHQ8NAE5eTg0LEhFQQkQfCAUKTltZRklQGAsIHU5eW1VCVhMQBwFLX1tXQEMMHQI+AURTUl5ITgMHEy0bTFxeVkBGB0NUQElQCRQIAQkATlsaBhAXQkQFCk5eWk1MHAxQVFdYSU4DHg4bBEdIABMFCUBGDxlMTlRAXUpLBhVGVlNXTElQDxJLXxdGW1NMTj5DXFRFV1VcQFdARjheTFFaR1Y/XVNdWFdLVkpfS1Q5QENZQEdINVdbV0BWVVlCQUtFMxsUSRdGBQVMTkcxXURFRx8NCARMTkceCwAdR0BGGgwHGkdIWVJFRxoJDRlMTlJEQkQfBwUDTltZQUlQDA8OKQNGVlZbWEcQBwEhDE5eW1RCVg5QVFRFRwsWDQULEEdICAcFFglITg0BVl9HQkQBDE5eVE1MExcdGxZLXwIRAA1CVgYKTFxYXVpITgIXVl9AXlVFRw0QTlsVVlJGTFwyVFRSQFNeR0lGQFU0SU5TWUNUL1RKWEpbVV9IWE9WKUlQWVBLXzdVVFdCRlVBQlJHVzEZETxCVgEXDQkQFk5eNxpMHQFQVEQqM05IThIHEABQVEQFAAoQTk1MAggbAERTUllIThcDFR1QVF5YSU4HFENURlVGQkQKHE5eXllfCTgPExs=";
+
+// Nodule Check page: NC.init / NC.reduce / NC.view / NC.mount. The videos render NC.view() directly, so the screens match.
+// V2 (Dec 20, 2026, after Astra's V1 review): checks point to missing boxes before a try; any edit clears an old result; the biggest spot's row is marked for the
+// screenshot; a passed reading and an out-of-tries reading each get their own ending; tabs share one saved copy and never overwrite a newer save.
+// V2b (after Astra's V2 review): an empty row between filled rows is caught before a check (so every number on the page names the same find); a row where
+// a marked spot and a vessel share the slice gets a lung picture to mark the dot on; a failed save warns on that keystroke; coaching stays visible on the
+// final card; the out-of-tries ending asks for the largest spot measured, even if none matched; V1 saved readings come back as editable rows.
+// Step 7 (Dec 21, 2026, Astra's V2 review): every Scan C row shows its real slice (scan-c/NNN.jpg, Lung window) and the student clicks the center of the dot;
+// tries made before that are "legacy" (graded by the V2b rules for display). A legacy PASS that today's check doesn't pass reopens as editable rows with the
+// old codes listed and 3 fresh tries (Astra: an old pass gave a blank page). The ending never reads a row that isn't there. After the last try, a missing
+// spot's hint stays under the card even when every listed row is correct.
+(function (root) {
+  const NM = root.NM;
+  const KEY = root.NCKEY ? NM.unkey(root.NCKEY) : { scans: {} };
+  const NC = { KEY };
+  const LS = 'nodule-check-v1';                                  // same storage key as V1, so V1 work loads (and is upgraded)
+  const SCANS = ['A', 'B', 'C'];
+  const TRIES = 3;
+  NC.TRIES = TRIES;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const blank = () => ({ side: null, slice: '', w1: '', w2: '', step: null, pos: null });
+  const str0 = (x) => String(x == null ? '' : x).trim();
+  NC.IMG = (v) => (root.NC_IMG_BASE || 'scan-c/') + String(v).padStart(3, '0') + '.jpg';
+  NC.init = () => ({
+    v: 3, rev: 0, tab: 'B', name: '',
+    finds: { A: [blank()], B: [blank()], C: [blank()] },
+    checks: { A: null, B: null },
+    c: { started: null, tries: [], locked: false, pending: null },
+  });
+  NC.upgrade = (s) => {
+    if (!s || typeof s !== 'object' || !s.finds || !s.c) return null;
+    if (s.v === 1) {
+      s.v = 2; s.rev = s.rev || 0; s.c.pending = null; s.checks = { A: null, B: null };
+      const tries = s.c.tries || [];
+      if (tries.length) {
+        const last = tries[tries.length - 1], empty = !(s.finds.C || []).some((f) => f.side || str0(f.slice));
+        if (empty) s.finds.C = last.finds.map((f) => ({ side: f.side || null, slice: f.slice ? String(f.slice) : '', w1: f.w1 ? String(f.w1) : '', w2: f.w2 ? String(f.w2) : '', step: f.step == null ? null : f.step, pos: null }));
+        s.c.v1codes = tries.map((t) => t.code); s.c.tries = []; s.c.locked = false; s.c.note = 'upgraded';
+      }
+    }
+    if (s.v === 2) {
+      s.v = 3;
+      const scan = KEY.scans.C, tries = s.c.tries || [];
+      tries.forEach((t) => { if (!t.loc) t.legacy = true; });
+      const last = tries[tries.length - 1];
+      if (last && last.legacy && scan && scan.locate) {
+        const filledC = (s.finds.C || []).some(isFilled);
+        if (!filledC) s.finds.C = last.finds.map((f) => ({ side: f.side || null, slice: f.slice ? String(f.slice) : '', w1: f.w1 ? String(f.w1) : '', w2: f.w2 ? String(f.w2) : '', step: f.step == null ? null : f.step, pos: f.pos && NM.okPos(f.pos) ? f.pos : null }));
+        if (last.pass) {
+          // Today's check asks where each dot is, so an old pass is not a pass yet: give the rows back, keep the old codes, and 3 fresh tries.
+          s.c.old = tries.map((t) => ({ tryNo: t.tryNo, pass: t.pass, code: t.code }));
+          s.c.tries = []; s.c.locked = false; s.c.pending = null; s.c.note = 'changed'; s.c.started = null;   // a fresh Start, so the timer counts this reading
+        } else if (!s.c.locked) s.c.note = 'changed';
+      }
+    }
+    return s.v === 3 ? s : null;
+  };
+
+  // ---- reading the boxes: null = empty, NaN = something we can't read ----
+  const str = (x) => String(x == null ? '' : x).trim();
+  const pSlice = (x) => { const t = str(x); if (!t) return null; return /^\d+$/.test(t) ? parseInt(t, 10) : NaN; };
+  const pW = (x) => { const t = str(x).replace(',', '.'); if (!t) return null; const m = /^(\d+(?:\.\d+)?|\.\d+)\s*(mm)?$/i.exec(t); return m ? NM.w2d(parseFloat(m[1])) : NaN; };
+  NC.parse = (f) => { const o = { side: f.side === 'left' || f.side === 'right' ? f.side : null, slice: pSlice(f.slice), w1: pW(f.w1), w2: pW(f.w2), step: f.step == null || f.step === '' ? null : +f.step }; if (f.pos && NM.okPos(f.pos)) o.pos = { x: f.pos.x, y: f.pos.y }; return o; };
+  const isFilled = (f) => !!(f.side || str(f.slice) || str(f.w1) || str(f.w2) || f.step != null);
+  const filled = (fs) => fs.filter(isFilled);
+  // An empty row with a filled row after it: the page asks to fill it or remove it, so every find number is the row number on screen. A trailing empty row is ignored.
+  NC.gaps = (fs) => { const last = fs.map(isFilled).lastIndexOf(true); return fs.map((f, i) => i).filter((i) => i < last && !isFilled(fs[i])); };
+  NC.modeOf = (fs, sc) => (sc === 'C' ? 'full' : fs.every((f) => !str(f.w1) && !str(f.w2) && f.step == null) ? 'place' : 'full');
+
+  // ---- reduce ----
+  NC.reduce = (s, a, now) => {
+    s = JSON.parse(JSON.stringify(s));
+    const sc0 = a.scan || s.tab, fs = s.finds[sc0];
+    const edited = () => { if (sc0 === 'C') s.c.pending = null; else s.checks[sc0] = null; };
+    switch (a.type) {
+      case 'tab': s.tab = a.tab; break;
+      case 'name': s.name = String(a.value).slice(0, 24); break;
+      case 'field': fs[a.i][a.k] = a.value; if (a.k === 'side' || a.k === 'slice') fs[a.i].pos = null; edited(); break;
+      case 'pos': fs[a.i].pos = { x: Math.max(0, Math.min(511, Math.round(a.x))), y: Math.max(0, Math.min(511, Math.round(a.y))) }; edited(); break;
+      case 'add': if (fs.length < 7) fs.push(blank()); edited(); break;
+      case 'del': fs.splice(a.i, 1); if (!fs.length) fs.push(blank()); edited(); break;
+      case 'check': {
+        const sc = s.tab, scan = KEY.scans[sc];
+        if (!scan) break;
+        const raw = filled(fs), mode = NC.modeOf(raw, sc), list = raw.map(NC.parse);
+        const gaps = NC.gaps(fs);
+        const probs = gaps.length ? gaps.map((i) => ({ i, k: 'gap', s: `Row ${i + 1} is empty. Fill it in, or remove it with the × at the end of the row.` })) : NM.problems(scan, list, mode);
+        if (sc === 'C') {
+          if (s.c.locked || !s.c.started || s.c.tries.length >= TRIES) break;
+          if (probs.length) { s.c.pending = probs; break; }         // nothing used: fix the boxes first
+          const g = NM.grade(scan, list, 'full');
+          const secs = Math.round(((now || Date.now()) - s.c.started) / 1000);
+          const t = { tryNo: s.c.tries.length + 1, secs, pass: g.pass, finds: list, loc: true };
+          t.code = NM.encode(t);
+          s.c.tries.push(t); s.c.pending = null; s.c.note = null;
+          if (g.pass || s.c.tries.length >= TRIES) s.c.locked = true;
+        } else {
+          s.checks[sc] = { finds: list, mode, problems: probs };
+        }
+        break;
+      }
+      case 'start': if (!s.c.started) s.c.started = now || Date.now(); break;
+      case 'reset': return NC.init();
+      case 'load': return a.state;                                  // another tab saved newer work
+    }
+    return s;
+  };
+
+  // ---- view helpers ----
+  const fmtT = (secs) => { secs = Math.max(0, secs | 0); const m = Math.floor(secs / 60), x = secs % 60; return `${m}:${String(x).padStart(2, '0')}`; };
+  const dots = (k) => `<span class="nc-dots" title="${k} of 4 doctors">${[0, 1, 2, 3].map((i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span>`;
+  const sizeBox = (f) => {
+    const p = NC.parse(f), z = p.w1 > 0 && p.w2 > 0 ? NM.size(p.w1, p.w2) : null;
+    if (!z) return `<div class="nc-size nc-size-empty">— mm</div>`;
+    return `<div class="nc-size"><b>${z.mm} mm</b><small>${z.a} and ${z.b} → ${z.avg % 1 ? z.avg.toFixed(1) : z.avg} → ${z.mm}</small></div>`;
+  };
+  NC.sizeBox = sizeBox;
+  const fmtW = (w) => (w == null || !isFinite(w) ? '—' : String(w));
+
+  // Scan C: the real slice in the Lung window (the same picture as the viewer, no marks). The student clicks the center of their dot.
+  const posPanel = (sc, f, i, dis) => {
+    const sl = pSlice(f.slice), ok = f.pos && NM.okPos(f.pos);
+    const mk = ok ? `<g class="nc-pos-mk"><circle class="nc-pos-ring" cx="${f.pos.x}" cy="${f.pos.y}" r="11"/><line x1="${f.pos.x - 17}" y1="${f.pos.y}" x2="${f.pos.x - 6}" y2="${f.pos.y}"/><line x1="${f.pos.x + 6}" y1="${f.pos.y}" x2="${f.pos.x + 17}" y2="${f.pos.y}"/><line x1="${f.pos.x}" y1="${f.pos.y - 17}" x2="${f.pos.x}" y2="${f.pos.y - 6}"/><line x1="${f.pos.x}" y1="${f.pos.y + 6}" x2="${f.pos.x}" y2="${f.pos.y + 17}"/></g>` : '';
+    return `<div class="nc-pos" data-row="${i}"><div class="nc-pos-txt"><b>Click the center of your dot.</b> This is slice ${sl} in the Lung window, the same picture as the viewer. Click the middle of the dot you measured.${ok ? ' <span class="nc-pos-ok">Clicked. Click again to move it.</span>' : ''}</div>
+      <svg class="nc-pos-svg" viewBox="0 0 512 512" data-vb="0,0,512,512" data-act="pos" data-i="${i}" ${dis ? 'data-dis="1"' : ''}><rect x="0" y="0" width="512" height="512" class="nc-pos-bg"/><image href="${NC.IMG(sl)}" x="0" y="0" width="512" height="512"/><text x="10" y="502" class="nc-pos-lab">screen left</text><text x="502" y="502" text-anchor="end" class="nc-pos-lab">screen right</text>${mk}</svg></div>`;
+  };
+  // A Scan C row gets its slice picture once its side and slice are filled in (every row, on every slice, so the picture never tells where a spot is).
+  const wantsPos = (sc, f) => { const scan = KEY.scans[sc], sl = pSlice(f.slice); return !!(scan && scan.locate) && (f.side === 'left' || f.side === 'right') && Number.isInteger(sl) && sl >= 1 && sl <= scan.n; };
+  const findRow = (sc, f, i, o) => {
+    const dis = o.locked ? 'disabled' : '';
+    const bad = (k) => (o.bad && o.bad.has(i + ':' + k) ? ' nc-bad' : '');
+    const sideBtn = (v, t) => `<button class="nc-seg ${f.side === v ? 'on' : ''}" data-act="field" data-i="${i}" data-k="side" data-v="${v}" ${dis}>${t}</button>`;
+    return `<div class="nc-row${o.shot === i ? ' nc-row-shot' : ''}" data-row="${i}">
+      <div class="nc-n">${i + 1}</div>
+      <div class="nc-cell nc-side${bad('side')}"><label>Side of the screen</label><div class="nc-segs">${sideBtn('left', 'Left')}${sideBtn('right', 'Right')}</div></div>
+      <div class="nc-cell nc-slice${bad('slice')}"><label>Slice number</label><input inputmode="numeric" data-act="field" data-i="${i}" data-k="slice" value="${esc(f.slice)}" placeholder="e.g. 40" ${dis}></div>
+      <div class="nc-cell nc-w nc-w1${bad('w')}"><label>Width 1 (mm)</label><input inputmode="decimal" data-act="field" data-i="${i}" data-k="w1" value="${esc(f.w1)}" placeholder="longest" ${dis}></div>
+      <div class="nc-cell nc-w nc-w2${bad('w')}"><label>Width 2 (mm)</label><input inputmode="decimal" data-act="field" data-i="${i}" data-k="w2" value="${esc(f.w2)}" placeholder="straight across" ${dis}></div>
+      <div class="nc-cell nc-sz"><label>Size</label>${sizeBox(f)}</div>
+      <div class="nc-cell nc-step${bad('step')}"><label>Next step</label><select data-act="field" data-i="${i}" data-k="step" ${dis}>
+        <option value="">Pick from the rule card</option>
+        ${NM.GROUPS.map((g) => `<option value="${g.id}" ${f.step === g.id ? 'selected' : ''}>${g.short}</option>`).join('')}
+      </select></div>
+      <button class="nc-del" data-act="del" data-i="${i}" title="Remove this find" ${dis}>×</button>
+      ${wantsPos(sc, f) ? posPanel(sc, f, i, o.locked) : ''}
+    </div>`;
+  };
+
+  const ruleCard = () => `<aside class="nc-rules">
+    <div class="nc-rules-h">Rule card</div>
+    <div class="nc-rules-sub">For a solid spot (one that looks filled in) on a person's first U.S. screening scan</div>
+    ${NM.GROUPS.map((g) => `<div class="nc-rule nc-g${g.id}"><div class="nc-rule-mm">${g.label}</div><div class="nc-rule-step">${g.step}</div></div>`).join('')}
+    <div class="nc-rules-how"><b>Size</b> = round each width to a whole mm, average the two, round again.</div>
+    <div class="nc-rules-one">For practice, choose a next step for each spot. For the whole scan, the doctor uses the spot that concerns them most.</div>
+    <div class="nc-rules-note">Simplified from Lung-RADS v2026 (American College of Radiology), the rule U.S. screening centers use. Other countries use their own rules. It leaves out hazy spots, spots with calcium in them, spots touching the chest wall, and spots of 15 mm or more.</div>
+  </aside>`;
+
+  const probList = (probs, c) => `<div class="nc-probs"><div class="nc-probs-h">${c ? 'Fix these first. This check didn’t use a try.' : 'Fix these first.'}</div>${probs.map((p) => `<div class="nc-prob">${esc(p.s)}</div>`).join('')}</div>`;
+  const badSet = (probs) => new Set((probs || []).filter((p) => p.i >= 0).map((p) => p.i + ':' + (p.k === 'ratio' ? 'w' : p.k === 'amb' || p.k === 'dup' ? 'slice' : p.k)));
+  const posSet = (probs) => new Set((probs || []).filter((p) => p.k === 'pos').map((p) => p.i));
+
+  const resultList = (scan, g, mode, practice) => g.rows.map((r, i) => {
+    const f = r.find;
+    const head = r.spot ? (practice ? `<span>${r.neutral ? 'Your side and slice match a spot only some of the doctors outlined.' : 'Your side and slice match a spot the doctors outlined.'}</span>` : `${dots(r.spot.k)} <span>${r.spot.k} of 4 doctors marked this spot</span>`) : `<span class="nc-x">No doctor marked this spot</span>`;
+    const mark = r.neutral ? '<span class="nc-few-m">·</span>' : r.ok ? '<span class="nc-ok">✓</span>' : '<span class="nc-no">✗</span>';
+    const msgs = r.msgs.filter((m) => m.t !== 'info').map((m) => `<div class="nc-msg nc-msg-${m.t}">${esc(m.s)}</div>`).join('');
+    return `<div class="nc-res ${r.neutral ? 'few' : r.ok ? 'ok' : 'no'}">${mark}<div><div class="nc-res-h">Find ${i + 1}: ${f.side ? f.side + ' side of the screen' : '—'}, slice ${f.slice || '—'}${r.size && mode === 'full' ? `, ${r.size.mm} mm` : ''}</div><div class="nc-res-d">${head}</div>${msgs}</div></div>`;
+  }).join('');
+
+  const summary = (scan, g, mode, practice) => {
+    const mm = g.missedMust.length, bad = g.rows.filter((r) => !r.ok).length;
+    let out = '';
+    if (mm) out += `<div class="nc-miss"><b>${mm === 1 ? '1 spot' : mm + ' spots'} ${practice ? 'you need to find' : 'that 3 or more doctors marked'} ${mm === 1 ? 'is' : 'are'} still missing.</b> Look on the <b>${g.hint.side}</b> side of the screen, in the <b>${g.hint.third}</b> third of the scan (slices ${g.hint.from} to ${g.hint.to}).</div>`;
+    else if (bad) out += `<div class="nc-fixrow"><b>You've found the spots you need.</b> Now fix or remove the crossed ${bad === 1 ? 'row' : 'rows'}.</div>`;
+    else out += `<div class="nc-allfound">${practice ? 'Every row has a green check, and you found every spot you need to find.' : 'You found every spot that 3 or more doctors marked.'}</div>`;
+    return out;
+  };
+
+  const practicePanel = (s, sc) => {
+    const scan = KEY.scans[sc], chk = s.checks[sc];
+    if (!chk || !scan) return '';
+    if (chk.problems && chk.problems.length) return `<div class="nc-results nc-results-probs">${probList(chk.problems, false)}</div>`;
+    const g = NM.grade(scan, chk.finds, chk.mode);
+    return `<div class="nc-results"><div class="nc-results-h">${chk.mode === 'place' ? 'Where you looked' : 'Your check'} · Scan ${sc}${g.pass ? ' · <span class="nc-ok">all correct</span>' : ''}</div>${resultList(scan, g, chk.mode, true)}${summary(scan, g, chk.mode, true)}</div>`;
+  };
+
+  const ending = (t, g) => {
+    if (t.pass && !(g.shotRow >= 0 && g.rows[g.shotRow])) return `<div class="nc-end nc-end-out"><b>This reading needs a fresh check.</b> Nodule Check changed how it checks Scan C. Your entries are in the rows above: click the center of each dot on its slice picture, then check again.</div>`;
+    if (t.pass) {
+      const r = g.rows[g.shotRow], f = r && r.find;
+      return `<div class="nc-end nc-end-pass"><b>Passed.</b> Next: put your ruler on <b>your find ${g.shotRow + 1}</b> (${f.side} side of the screen, slice ${f.slice}, ${fmtW(f.w1)} × ${fmtW(f.w2)} mm) and take your screenshot. Then send your screenshot and this code with Submit Work.</div>`;
+    }
+    return `<div class="nc-end nc-end-out"><b>Out of tries.</b> Keep your last code. Take a picture of the largest spot you measured, with your ruler on it, even if none got a green check. Send both with Submit Work for feedback, and leave your work saved here.</div>`;
+  };
+
+  const cardView = (s, t, scan, sc) => {
+    const g = NM.grade(scan, t.finds, 'full', { legacy: !!t.legacy });
+    const nm = (s.name || '').trim() || 'Engineer';
+    const graded = g.rows.filter((r) => !r.neutral);
+    const foundFew = g.rows.filter((r) => r.neutral).length;
+    const missFew = g.missed.filter((x) => !x.graded).length;
+    const locked = t.pass || t.tryNo >= TRIES;
+    return `<div class="nc-card ${t.pass ? 'pass' : 'notyet'}">
+      <div class="nc-card-top"><div><div class="nc-card-co">Lanternfield Imaging · Second reader</div><div class="nc-card-name">${esc(nm)}</div></div><div class="nc-badge">${t.pass ? 'PASS' : 'NOT YET'}</div></div>
+      <div class="nc-card-head">${t.pass ? 'Found every spot that 3 or more of the 4 radiologists marked.' : `Found ${g.must.length - g.missedMust.length} of the ${g.must.length} spots that 3 or more radiologists marked.`}</div>
+      <div class="nc-card-stats">
+        <div><b>${fmtT(t.secs)}</b><span>reading time</span></div>
+        <div><b>${g.must.length - g.missedMust.length} of ${g.must.length}</b><span>spots 3+ doctors marked</span></div>
+        <div><b>${graded.filter((r) => r.ok).length} of ${graded.length}</b><span>of your graded finds correct</span></div>
+        <div><b>Try ${t.tryNo} of ${TRIES}</b><span>Scan ${sc}</span></div>
+      </div>
+      <div class="nc-h2h"><div class="nc-h2h-h">You vs. 4 radiologists</div>
+        ${g.rows.map((r, i) => `<div class="nc-h2h-row${r.neutral ? ' few' : ''}${i === g.shotRow ? ' shot' : ''}">${r.neutral ? '<span class="nc-few-m">·</span>' : r.ok ? '<span class="nc-ok">✓</span>' : '<span class="nc-no">✗</span>'}<span>Your find ${i + 1}</span>${r.spot ? dots(r.spot.k) + `<em>${r.spot.k} of 4 marked it${r.neutral ? ' · doesn’t count' : ''}${i === g.shotRow ? ' · <b class="nc-shot-tag">use this find for your screenshot</b>' : ''}</em>` : '<em>no doctor marked it</em>'}</div>`).join('')}
+        ${g.missed.map((x) => `<div class="nc-h2h-row miss${x.graded ? '' : ' few'}"><span class="nc-no">○</span><span>Not in your list</span>${dots(x.k)}<em>${x.k} of 4 marked it${x.graded ? '' : ' · doesn’t count'}</em></div>`).join('')}
+        ${(foundFew || missFew) ? `<div class="nc-h2h-note">Even the 4 doctors didn't agree on every spot.</div>` : ''}
+      </div>
+      ${locked ? ending(t, g) : ''}
+      <div class="nc-code"><span>Your code</span><b data-code>${t.code}</b><button class="nc-btn nc-copy" data-act="copy" data-code="${t.code}">Copy code</button></div>
+    </div>`;
+  };
+
+  const cPanel = (s, now) => {
+    const scan = KEY.scans.C;
+    const tries = s.c.tries, last = tries[tries.length - 1];
+    let top = '';
+    if (!s.c.started) top = `<div class="nc-start"><div>Read Scan C on your own. The timer starts when you click Start, and it only records your time. Under each find, click the center of your dot on its slice picture. You get ${TRIES} tries, and a try counts only when Nodule Check shows your score card, so fixing a box or marking your dot first is free.</div><button class="nc-btn nc-go" data-act="start">Start reading Scan C</button></div>`;
+    else top = `<div class="nc-timer"><span>Reading time</span><b data-timer>${fmtT((s.c.locked && last ? last.secs : ((now || Date.now()) - s.c.started) / 1000))}</b><span>${s.c.locked ? 'Done' : `Try ${tries.length + 1} of ${TRIES}`}</span></div>`;
+    let res = '';
+    if (s.c.note === 'changed') top += `<div class="nc-results nc-results-probs nc-changed"><div class="nc-probs"><div class="nc-probs-h">Nodule Check changed how it checks Scan C.</div><div class="nc-prob">It now asks you to click the center of each dot on its slice picture, so it knows which dot you measured. Your entries are back in the rows. ${s.c.started ? '' : 'Click Start reading Scan C, then '}click your dot under each row, and check again.${(s.c.old || []).length ? ` Your earlier result doesn't count anymore, so you have ${TRIES} new tries. Your old ${s.c.old.length === 1 ? 'code' : 'codes'}: ${s.c.old.map((t) => esc(t.code)).join(', ')}` : ' Your next check asks for the dots first. That doesn\'t use a try.'}</div></div></div>`;
+    if (s.c.note === 'upgraded') res += `<div class="nc-results nc-results-probs"><div class="nc-probs"><div class="nc-probs-h">Nodule Check was updated.</div><div class="nc-prob">Your Scan C entries are back in the rows. Fill in any empty box and check again. Your old codes: ${(s.c.v1codes || []).map(esc).join(', ')}</div></div></div>`;
+    if (s.c.pending && s.c.pending.length && !s.c.locked) res += `<div class="nc-results nc-results-probs">${probList(s.c.pending, true)}</div>`;
+    if (last && scan) {
+      const g = NM.grade(scan, last.finds, 'full', { legacy: !!last.legacy });
+      const notes = g.rows.some((r) => r.msgs.some((m) => m.t === 'bad' || m.t === 'coach')) || g.missedMust.length > 0;
+      res += cardView(s, last, scan, 'C') + (!s.c.locked ? `<div class="nc-results"><div class="nc-results-h">What to fix before try ${tries.length + 1}</div>${resultList(scan, g, 'full')}${summary(scan, g, 'full')}</div>`
+        : notes ? `<div class="nc-results nc-results-final"><div class="nc-results-h">Notes on your reading</div>${resultList(scan, g, 'full')}${last.pass ? '' : summary(scan, g, 'full')}</div>` : '');
+      if (tries.length > 1) res += `<div class="nc-past">Earlier tries: ${tries.slice(0, -1).map((t) => `try ${t.tryNo} ${t.pass ? 'PASS' : 'not yet'} · ${t.code}`).join(' · ')}</div>`;
+    }
+    return { top, res };
+  };
+
+  NC.checkLabel = (s) => {
+    const sc = s.tab;
+    if (sc === 'C') return s.c.locked ? 'Reading done' : `Check my reading (try ${Math.min(s.c.tries.length + 1, TRIES)} of ${TRIES})`;
+    return 'Check my finds';   // V2: one name on the practice tabs (the V2 Fresh Reader stalled when it changed)
+  };
+
+  // o.now (the clock) · o.banner: {kind:'sync'|'conflict'|'nosave', ...} from mount
+  NC.view = (s, o = {}) => {
+    const now = o.now || Date.now();
+    const sc = s.tab, locked = sc === 'C' && (s.c.locked || !s.c.started);
+    const fs = s.finds[sc];
+    const tabs = SCANS.map((x) => `<button class="nc-tab ${x === sc ? 'on' : ''}" data-act="tab" data-tab="${x}"><b>Scan ${x}</b><span>${x === 'A' ? 'taught in the videos' : x === 'B' ? 'your practice' : 'read it alone'}</span></button>`).join('');
+    const cp = sc === 'C' ? cPanel(s, now) : null;
+    const canCheck = sc !== 'C' || (s.c.started && !s.c.locked);
+    let shot = -1;
+    if (sc === 'C' && s.c.locked && s.c.tries.length) { const last = s.c.tries[s.c.tries.length - 1]; if (last.pass) shot = NM.grade(KEY.scans.C, last.finds, 'full', { legacy: !!last.legacy }).shotRow; }
+    const probs = sc === 'C' ? s.c.pending : (s.checks[sc] && s.checks[sc].problems);
+    const bn = o.banner;
+    const banner = !bn ? '' : bn.kind === 'nosave'
+      ? `<div class="nc-banner nc-banner-bad"><b>This browser isn't saving your work.</b> Before you close this page, click <b>Copy my entries</b> at the bottom and paste them somewhere safe, like an email to yourself.</div>`
+      : bn.kind === 'conflict'
+        ? `<div class="nc-banner nc-banner-bad"><b>Nodule Check is open in another tab or window, with newer work.</b> This tab stopped saving so it can't erase that work. <button class="nc-btn nc-reload" data-act="reload">Reload this tab</button></div>`
+        : `<div class="nc-banner"><b>Updated</b> with the work you saved in your other Nodule Check tab. Keep one Nodule Check tab open and come back to it.</div>`;
+    return `<div class="nc-root">
+      <header class="nc-head"><div class="nc-logo"><span class="nc-mark"></span><div><b>Nodule Check</b><small>Lanternfield Imaging · second reader practice</small></div></div>
+        <label class="nc-name">Name on your score card <input data-act="name" value="${esc(s.name)}" placeholder="first name or initials" maxlength="24"></label></header>
+      ${banner}
+      <nav class="nc-tabs">${tabs}</nav>
+      <main class="nc-main">
+        <section class="nc-work">
+          ${sc === 'C' ? cp.top : `<div class="nc-intro">${sc === 'A' ? '<b>Mission 1:</b> your hunt pick: the side of the screen and the slice. ' : ''}<b>Mission 2:</b> for each spot in Scan ${sc}, pick the side of the screen and type the slice where it looks biggest. Leave the widths and the next step empty. <b>Mission 3:</b> add the two widths and the next step to every row.</div>`}
+          <div class="nc-finds">${fs.map((f, i) => findRow(sc, f, i, { locked, shot, bad: badSet(probs), needPos: posSet(probs) })).join('')}</div>
+          <div class="nc-actions"><button class="nc-btn nc-add" data-act="add" ${locked || fs.length >= 7 ? 'disabled' : ''}>+ Add a find</button><button class="nc-btn nc-check" data-act="check" ${canCheck ? '' : 'disabled'}>${NC.checkLabel(s)}</button></div>
+          ${sc === 'C' && s.c.started && !s.c.locked ? `<div class="nc-passrules"><b>A pass:</b> every spot that 3 or more doctors marked is on your list, each size is in that spot's accepted range, each next step matches your size, and every find is a spot a doctor marked. Measure both edges carefully. Spots only 1 or 2 doctors marked don't count either way. Click the center of each dot on the slice picture under its row, so Nodule Check knows which dot you measured.</div>` : ''}
+          ${sc === 'C' ? cp.res : practicePanel(s, sc)}
+        </section>
+        ${ruleCard()}
+      </main>
+      <footer class="nc-foot">
+        <div class="nc-savestate">${bn && bn.kind === 'nosave' ? '<b>Your work is NOT being saved in this browser.</b> Click Copy my entries below and keep the text somewhere safe before you close this page.' : bn && bn.kind === 'conflict' ? '<b>This tab stopped saving,</b> because another Nodule Check tab or window has newer work. Reload this tab.' : '<b>Your work is saved in this browser, on this computer.</b> Keep one Nodule Check tab open and come back to it. On a shared computer, put your initials in the name box, and erase your work only after you\'ve sent it in.'}</div>
+        <div>Reading practice for a screening job, not medical advice. The scans belong to other people, and nothing here looks at your own body.</div>
+        <div>Scans and the radiologists' marks: Armato III, S. G., et al. (2015). Data From LIDC-IDRI. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX" target="_blank" rel="noopener">doi.org/10.7937/K9/TCIA.2015.LO9QL9SX</a> · Armato III, S. G., et al. (2011). Medical Physics 38(2), 915–931. <a href="https://doi.org/10.1118/1.3528204" target="_blank" rel="noopener">doi.org/10.1118/1.3528204</a> · License: CC BY 3.0. Viewed in NCI Imaging Data Commons. Sizes here come from the radiologists' outlines, measured with the Lung-RADS v2026 method.</div>
+        <div class="nc-foot-btns"><button class="nc-reset nc-copyall" data-act="copyall">Copy my entries</button><button class="nc-reset" data-act="reset">Erase all my work (Scans A, B and C)</button></div>
+        <textarea class="nc-copybox" readonly hidden></textarea>
+      </footer>
+    </div>`;
+  };
+
+  // Everything the student typed, as plain text (the Copy my entries button).
+  NC.entries = (s) => {
+    const L = [`Nodule Check · ${(s.name || '').trim() || '(no name)'}`];
+    for (const sc of SCANS) {
+      const rows = filled(s.finds[sc]);
+      L.push(`Scan ${sc}: ${rows.length ? '' : 'no finds'}`);
+      rows.forEach((f, i) => { const p = NC.parse(f); L.push(`  find ${i + 1}: ${p.side || '?'} side, slice ${str(f.slice) || '?'}, widths ${str(f.w1) || '?'} × ${str(f.w2) || '?'} mm, next step: ${p.step == null ? '?' : NM.GROUPS[p.step].step}${p.pos ? `, dot clicked at (${p.pos.x}, ${p.pos.y})` : ''}`); });
+    }
+    (s.c.old || []).forEach((t) => L.push(`Scan C earlier try ${t.tryNo} (before the dot check): ${t.pass ? 'PASS' : 'NOT YET'} · code ${t.code}`));
+    s.c.tries.forEach((t) => L.push(`Scan C try ${t.tryNo}: ${t.pass ? 'PASS' : 'NOT YET'} · code ${t.code}`));
+    return L.join('\n');
+  };
+
+  // For the videos: the real score card for any scan (the Mission 4 example uses Scan A, never Scan C).
+  NC.card = (s, t, sc) => cardView(s, t, KEY.scans[sc], sc);
+  NC.fmtT = fmtT;
+
+  // ---- mount (browser only) ----
+  NC.mount = (el) => {
+    const read = () => { try { return NC.upgrade(JSON.parse(localStorage.getItem(LS))); } catch (e) { return null; } };
+    let s = read() || NC.init(), banner = null, blocked = false, resetArm = 0;
+    let myRev = s.rev || 0;
+    const save = () => {
+      if (blocked) return;
+      try {
+        const cur = read();
+        if (cur && (cur.rev || 0) > myRev) { blocked = true; banner = { kind: 'conflict' }; return; }   // a newer save from another tab: never write over it
+        s.rev = myRev + 1;
+        const txt = JSON.stringify(s);
+        localStorage.setItem(LS, txt);
+        if (localStorage.getItem(LS) !== txt) throw new Error('not saved');
+        myRev = s.rev;
+        if (banner && banner.kind === 'nosave') banner = null;
+      } catch (e) { banner = { kind: 'nosave' }; }
+    };
+    const render = (keepFocus) => {
+      const a = document.activeElement, key = a && a.dataset ? [a.dataset.act, a.dataset.i, a.dataset.k].join('|') : null, pos = a && a.selectionStart;
+      el.innerHTML = NC.view(s, { banner });
+      if (keepFocus && key) { const n = [...el.querySelectorAll('input,select')].find((x) => [x.dataset.act, x.dataset.i, x.dataset.k].join('|') === key); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+    };
+    const act = (a) => { if (blocked) { render(); return false; } if (banner && banner.kind === 'sync') banner = null; s = NC.reduce(s, a, Date.now()); save(); return true; };
+    // Another tab saved: take its work (this tab has nothing unsaved, because every change saves at once).
+    const adopt = () => { const cur = read(); if (cur && (cur.rev || 0) > myRev && !blocked) { s = cur; myRev = cur.rev; banner = { kind: 'sync' }; render(true); } };
+    window.addEventListener('storage', (e) => { if (e.key === LS) adopt(); });
+    window.addEventListener('focus', adopt);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) adopt(); });
+    const copyText = (text, btn, done) => {
+      const box = el.querySelector('.nc-copybox');
+      const fallback = () => { if (box) { box.hidden = false; box.value = text; box.focus(); box.select(); } btn.textContent = 'Press Ctrl+C or Command+C'; };
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { btn.textContent = done; }, fallback);
+    };
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+      const d = b.dataset;
+      if (d.act === 'tab') { act({ type: 'tab', tab: d.tab }); render(); }
+      else if (d.act === 'field' && d.k === 'side') { act({ type: 'field', i: +d.i, k: 'side', value: d.v }); render(); }
+      else if (d.act === 'add') { act({ type: 'add' }); render(); }
+      else if (d.act === 'del') { act({ type: 'del', i: +d.i }); render(); }
+      else if (d.act === 'check') { act({ type: 'check' }); render(); const r = el.querySelector('.nc-probs,.nc-card,.nc-results'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      else if (d.act === 'start') { act({ type: 'start' }); render(); }
+      else if (d.act === 'pos') { if (d.dis) return; const r = b.getBoundingClientRect(), vb = (d.vb || '0,0,512,512').split(',').map(Number); act({ type: 'pos', i: +d.i, x: vb[0] + ((e.clientX - r.left) / r.width) * vb[2], y: vb[1] + ((e.clientY - r.top) / r.height) * vb[3] }); render(); }
+      else if (d.act === 'reload') { location.reload(); }
+      else if (d.act === 'copy') { const c = d.code; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('[data-code]')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Press Ctrl+C or Command+C'; }); }
+      else if (d.act === 'copyall') { copyText(NC.entries(s), b, 'Copied: paste it somewhere safe'); }
+      else if (d.act === 'reset') {
+        if (Date.now() - resetArm < 4000) { const cur = read(); myRev = Math.max(myRev, cur ? cur.rev || 0 : 0); blocked = false; banner = null; s = NC.init(); s.rev = myRev; save(); render(); resetArm = 0; }
+        else { resetArm = Date.now(); b.textContent = 'Click again to erase Scans A, B and C'; setTimeout(() => { if (b.isConnected) b.textContent = 'Erase all my work (Scans A, B and C)'; }, 4000); }
+      }
+    });
+    el.addEventListener('input', (e) => {
+      const t = e.target, d = t.dataset; if (!d.act) return;
+      if (d.act === 'name') { const was = banner && banner.kind; act({ type: 'name', value: t.value }); if ((banner && banner.kind) !== was && banner) { render(true); return; } const n = el.querySelector('.nc-card-name'); if (n) n.textContent = t.value.trim() || 'Engineer'; return; }
+      if (d.act === 'field' && t.tagName === 'INPUT') {
+        const was = banner && banner.kind;
+        if (!act({ type: 'field', i: +d.i, k: d.k, value: t.value })) return;
+        if ((banner && banner.kind) !== was && banner && (banner.kind === 'nosave' || banner.kind === 'conflict')) { render(true); return; }
+        if (d.k === 'slice' && (s.tab === 'C' || el.querySelector(`.nc-pos[data-row="${d.i}"]`))) { render(true); return; }   // a new slice shows its picture and clears the click
+        const row = t.closest('.nc-row'); const f = s.finds[s.tab][+d.i]; row.querySelector('.nc-sz').innerHTML = '<label>Size</label>' + sizeBox(f);
+        // an edit makes the old result out of date: clear it and update the button at once
+        el.querySelectorAll('.nc-results' + (s.tab === 'C' ? '.nc-results-probs' : '')).forEach((x) => x.remove());
+        el.querySelectorAll('.nc-bad').forEach((x) => x.classList.remove('nc-bad'));
+        const btn = el.querySelector('.nc-check'); if (btn) btn.textContent = NC.checkLabel(s);
+      }
+    });
+    el.addEventListener('change', (e) => {
+      const t = e.target, d = t.dataset;
+      if (d.act === 'field' && t.tagName === 'SELECT') { act({ type: 'field', i: +d.i, k: 'step', value: t.value === '' ? null : +t.value }); render(true); }
+    });
+    setInterval(() => { const tm = el.querySelector('[data-timer]'); if (tm && s.c.started && !s.c.locked) tm.textContent = fmtT((Date.now() - s.c.started) / 1000); }, 1000);
+    // first load: check that saving works before the student types anything
+    try { const k = LS + '-test'; localStorage.setItem(k, '1'); if (localStorage.getItem(k) !== '1') throw 0; localStorage.removeItem(k); } catch (e) { banner = { kind: 'nosave' }; }
+    render();
+  };
+
+  root.NC = NC;
+  if (typeof module !== 'undefined') module.exports = NC;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>NC.mount(document.getElementById('app'));</script>
+</body>
+</html>
